@@ -1,0 +1,14 @@
+{
+  "name": "jpsip-backend",
+  "version": "1.0.0",
+  "description": "Backend microservices for JPSIP",
+  "private": true,
+  "workspaces": [
+    "shared-lib",
+    "auth-service"
+  ],
+  "scripts": {
+    "start:auth": "npm start --workspace=auth-service",
+    "dev:auth": "npm run dev --workspace=auth-service"
+  }
+}

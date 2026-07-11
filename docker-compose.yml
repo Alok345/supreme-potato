@@ -1,0 +1,68 @@
+services:
+  # MySQL Database (For core transactional data - Users, FIR, Cases, Payments)
+  mysql_db:
+    image: mysql:8.0
+    container_name: jpsip_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: jpsip_db
+      MYSQL_USER: jpsip_user
+      MYSQL_PASSWORD: jpsip_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - jpsip_network
+    restart: unless-stopped
+
+  # Redis Cache (For session caching and fast dashboard queries)
+  redis_cache:
+    image: redis:7-alpine
+    container_name: jpsip_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - jpsip_network
+    restart: unless-stopped
+
+  # RabbitMQ (Message Queue for async communication between microservices)
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: jpsip_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"   # AMQP protocol port
+      - "15672:15672" # Management UI port
+    networks:
+      - jpsip_network
+    restart: unless-stopped
+
+  # MinIO (Simulating Cloud Storage for Evidence & Documents)
+  minio:
+    image: minio/minio:latest
+    container_name: jpsip_minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # API port
+      - "9001:9001"   # Console port
+    volumes:
+      - minio_data:/data
+    networks:
+      - jpsip_network
+    restart: unless-stopped
+
+# Defining custom networks for microservices communication
+networks:
+  jpsip_network:
+    driver: bridge
+
+# Defining named volumes to persist data even if containers are destroyed
+volumes:
+  mysql_data:
+  minio_data:
